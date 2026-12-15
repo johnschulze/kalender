@@ -380,15 +380,19 @@ function buildMonth(year, monthIdx, name){
     const savedNote = notes[iso] ? notes[iso].replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;') : '';
 
     let noteArea;
-    if(holidayName){
+    const inputField = function(ph){
+      return '<div class="note-field"><div class="note-mirror">'+mirrorHtml(notes[iso]||'')+'</div>'
+           + '<input class="note-input" data-date="'+iso+'" value="'+savedNote+'" placeholder="'+ph+'"'+(getToken()?'':' readonly')+' oninput="onNoteInput(this)" onscroll="syncMirror(this)" onkeyup="syncMirror(this)"></div>';
+    };
+    if(isWeekend){
+      // Wochenende: immer editierbar; Feiertag/Ferien nur als Platzhalter
+      noteArea = inputField(holidayName || ferienBezeichnung || '');
+    } else if(holidayName){
       noteArea = '<span class="holiday-label">'+holidayName+'</span>';
     } else if(isFerien){
       noteArea = '<span class="ferien-label">'+ferienBezeichnung+'</span>';
-    } else if(isWeekend){
-      noteArea = '';
     } else {
-      noteArea = '<div class="note-field"><div class="note-mirror">'+mirrorHtml(notes[iso]||'')+'</div>'
-               + '<input class="note-input" data-date="'+iso+'" value="'+savedNote+'" placeholder=""'+(getToken()?'':' readonly')+' oninput="onNoteInput(this)" onscroll="syncMirror(this)" onkeyup="syncMirror(this)"></div>';
+      noteArea = inputField('');
     }
 
     html += '<div class="'+rowClasses.join(' ')+'">'
